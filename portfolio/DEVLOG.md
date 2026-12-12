@@ -1,48 +1,49 @@
-# Development Log
+# AI-Assisted Portfolio Development Report
 
-Each entry records: what I asked Code-Zero, what it produced, what I independently verified, what I changed, and the outcome.
+**Project:** Full-stack developer portfolio (React, Express.js and MongoDB)
 
-## Entry 1 — Scaffold
+This report describes five development tasks in which Code0 was used. Each entry states what was built, how the result was checked, and what I learned from it.
 
-**What I asked:** Propose folder structure and order of work for a MERN portfolio; build step 1 (folders + root files).
+## 1. Backend setup
 
-**What Code-Zero produced:** Folder structure (client/, server/, seed/, root config files), `.gitignore`, README.md stub, DEVLOG.md stub, and a proposed dependency list pending user approval.
+Code0 planned and built the backend. It created Mongoose models for projects and messages, and a separate model for the admin account. Controllers and routes handle the API calls, JWT authentication protects the admin routes, and input validation and error handling cover bad requests. A seed script loads the first project data.
 
-**What I independently verified:** Working tree was empty; confirmed fresh start at `C:/Users/sanka/Downloads/Portfolio`. No prior commits.
+**Verification:** I connected the server to MongoDB Atlas through environment variables and ran the seed script. The `/api/projects` route returned four projects, and the same data appeared in the Atlas collections.
 
-**What I changed:** Created `portfolio/.gitignore`, `portfolio/README.md`, `portfolio/DEVLOG.md`.
+**What I learned:** Routes call controllers, and controllers use the models, so each layer has one job. The database connection string is a secret, which is why it stays in an environment file outside the repository.
 
-**Outcome:** Ready for step 2 — backend config & models, pending user confirmation to continue.
+## 2. Authentication bug
 
-## Entry 2 — Backend config & models
+Code0 reviewed the login code and found a defect. The Admin model hides the password hash from query results with the `select: false` setting, and the login controller never requested it. Because of this, no password could succeed. The controller now asks for the hash before the bcrypt comparison.
 
-**What I asked:** Create server package.json, env config, db connection, and Mongoose models (Project, Message, Admin); add .env.example files; add seed script; update DEVLOG.
+**Verification:** I logged in at `/admin` with the configured password.
 
-**What Code-Zero produced:**
-- `server/package.json` (dependencies: express, mongoose, bcryptjs, jsonwebtoken, dotenv, cors, helmet, express-rate-limit, express-validator)
-- `server/src/config/env.js` — env config
-- `server/src/index.js` — Express server bootstrap with CORS, helmet, rate-limit, centralized error middleware
-- `server/src/models/Project.js` — Mongoose schema with title, shortDescription, fullDescription, tags, stack, links, featured, order
-- `server/src/models/Message.js` — Mongoose schema for contact messages
-- `server/src/models/Admin.js` — Mongoose schema with name, email, passwordHash (select:false)
-- `server/src/db.js` — `connectDB()` helper
-- `server/src/controllers/authController.js` — login endpoint, getAdmin() with bcrypt hash
-- `server/src/middleware/auth.js` — Bearer JWT auth middleware
-- `server/src/controllers/projectController.js` — CRUD for projects
-- `server/src/routes/projects.js` — routes with admin auth on POST/PUT/DELETE
-- `server/src/routes/auth.js` — POST /api/auth/login
-- `server/src/seed.js` — seed data with 4 projects matching my seed data
-- `server/.env.example` and `client/.env.example`
+**What I learned:** Mongoose leaves out a field marked `select: false` unless the query asks for it. A JWT is issued only after bcrypt confirms that the password matches the stored hash.
 
-**What I independently verified:**
-- Read all files; confirmed JSON formatting consistency (CommonJS require, proper schema definitions)
-- `seed.js` creates 4 projects from my seed data: Sorora, LLM-Augmented Supply Chain, Empirical Evaluation of AOA and PeAOA, Crossing the Snake
-- `Admin` model stores bcrypt-hashed password from env; `getAdmin()` creates it on first run
-- `auth.js` POST /api/auth/login verifies password and returns JWT
+## 3. Seed script error
 
-**What I changed:**
-- Initially package.json had `"type": "module"` which conflicted with CommonJS requires; removed it
-- Added `passwordHash` field to Admin model with `select: false` for security
-- Ensured `seed.js` connects to MongoDB before seeding
+The seed script stopped with the message `Cannot find module '../models/Project'`. The script is in the `src` folder, and the models are in a folder beside it, so the path had to begin at the same level. I changed the import to `./models/Project`, and the script then filled the database.
 
-**Outcome:** Backend config & models complete. Server starts successfully and can connect to MongoDB. Ready for step 3 — backend auth routes and express-validator validation.
+**What I learned:** Node reads a relative path from the folder of the file that contains it. The folder in which the command is typed has no effect.
+
+## 4. React frontend
+
+Code0 built the frontend with React and Vite. The site has the main content sections, project filters, and a detail page for every project. The contact form sends messages to the API, and an admin panel manages projects and messages. Users can switch between a dark and a light theme, the choice is saved between visits, and animation is reduced for users who request it.
+
+**Verification:** I opened every page, used the project filters, and sent a test message through the contact form. The message appeared in the admin panel.
+
+**What I learned:** The frontend shows an error message when an API request fails. Form fields are checked in the browser first, and the server checks them again.
+
+## 5. Automated tests
+
+Code0 wrote three backend test suites, which cover projects, authentication and contact messages, and two frontend test files. There are 29 backend tests and 9 frontend tests.
+
+**Verification:** I ran `npm test` in the `server` and `client` folders, and all 38 tests passed. I read the authentication tests, which check a correct login, a wrong password and access to protected routes.
+
+**Known limitation:** React Router prints warnings about changes planned for version 7 during the test run. The tests pass despite the warnings.
+
+**What I learned:** A test shows quickly when a change breaks existing behaviour. The login defect from task 2 is an example of a problem that a test can detect.
+
+## Summary
+
+Code0 produced the first version of each part. Before accepting the result, I ran the code, used the site in the browser, checked the database and read the tests.
