@@ -109,13 +109,10 @@ cd client && npm test    # 9 frontend tests
 ```
 
 ## Screenshots
+<img width="1920" height="1080" alt="Screenshot 2026-12-13 001500" src="https://github.com/user-attachments/assets/9d1faba4-9036-4416-ad72-808f0b7f6346" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-13 001511" src="https://github.com/user-attachments/assets/71dc190e-a8a1-4660-8547-b97b3e3f2de2" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/6f1d87ab-7dd9-4029-954e-5ca21acc2e48" />
 
-TODO: add screenshots to a `screenshots/` folder and link them here, for example:
-
-- Home page (dark and light theme)
-- Projects section with filters
-- Admin page
-- Test results
 
 ## AI Development Experience
 
