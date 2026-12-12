@@ -2,8 +2,7 @@
 
 A personal portfolio website built with MongoDB, Express.js, React.js and Node.js. A recruiter or professor can read about my work in about one minute, and I can change the content from an admin page without deploying the site again.
 
-**Live site:** TODO: add Vercel link
-**API:** TODO: add Render link
+
 
 ## Features
 
