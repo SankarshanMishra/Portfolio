@@ -1,4 +1,13 @@
+const mongoose = require('mongoose');
 const Project = require('../models/Project');
+
+// A malformed id can't match any project, so treat it as "not found"
+// rather than letting Mongoose throw a CastError (which became a 500).
+const notFoundIfBadId = (req, res) => {
+  if (mongoose.isValidObjectId(req.params.id)) return false;
+  res.status(404).json({ error: 'Project not found' });
+  return true;
+};
 
 const getAll = async (req, res) => {
   try {
@@ -10,6 +19,7 @@ const getAll = async (req, res) => {
 };
 
 const getById = async (req, res) => {
+  if (notFoundIfBadId(req, res)) return;
   try {
     const project = await Project.findById(req.params.id);
     if (!project) return res.status(404).json({ error: 'Project not found' });
@@ -29,6 +39,7 @@ const create = async (req, res) => {
 };
 
 const update = async (req, res) => {
+  if (notFoundIfBadId(req, res)) return;
   try {
     const project = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!project) return res.status(404).json({ error: 'Project not found' });
@@ -39,6 +50,7 @@ const update = async (req, res) => {
 };
 
 const remove = async (req, res) => {
+  if (notFoundIfBadId(req, res)) return;
   try {
     const project = await Project.findByIdAndDelete(req.params.id);
     if (!project) return res.status(404).json({ error: 'Project not found' });
